@@ -8,6 +8,7 @@ const ROUTES=Object.freeze({CATALOG:'shop',INVENTORY:'inventory'});
 const WHATSAPP_NUMBER='573000000000'; // ← replace with the shop's real number
 const MAX_IMAGE_SIDE_PX=640;
 const IMAGE_QUALITY=0.75;
+const MAX_IMAGE_BYTES=5*1024*1024;
 const ICON_PATHS=Object.freeze({search:'M21 21l-4.3-4.3M10.5 18a7.5 7.5 0 110-15 7.5 7.5 0 010 15z',bag:'M6 7h12l1 13H5L6 7zM9 7a3 3 0 016 0',plus:'M12 5v14M5 12h14',minus:'M5 12h14',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',edit:'M4 20h4L19 9l-4-4L4 16v4z',close:'M6 6l12 12M18 6L6 18',layers:'M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5',image:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M9 9h.01',send:'M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z',copy:'M9 9h11v11H9zM5 15V5h10'});
 
 /* ============ LAYER 1 · MODEL (pure domain, no React or DB) ============ */
@@ -63,12 +64,12 @@ const CartModel=Object.freeze({
 
 /* ============ LAYER 2 · REPOSITORY (CRUD + reactive localStorage) ============ */
 const SEED_PRODUCTS=[
-  {id:'seed-astromelias',name:'Savanna Alstroemeria Bouquet',category:CATEGORIES.RAMOS,price:58000,stock:12,description:'Fresh alstroemerias from the Bogotá savanna in soft tones, hand-wrapped in artisan paper.'},
-  {id:'seed-orquideas-cafe',name:'Orchid & Single-Origin Coffee Box',category:CATEGORIES.CAFE,price:115000,stock:6,description:'A delicate orchid beside single-origin Colombian coffee, in a box made to pamper.'},
-  {id:'seed-girasoles',name:'Sunflowers & Kraft Paper Gift',category:CATEGORIES.RAMOS,price:65000,stock:9,description:'Cheerful sunflowers with a rustic kraft-paper finish. Pure sunshine to give.'},
-  {id:'seed-silvestre',name:'Wildflower Bouquet “The Blooming Balcony”',category:CATEGORIES.RAMOS,price:74000,stock:8,description:'A wild mix of flowers and foliage, like a balcony in full bloom.'},
-  {id:'seed-anturio',name:'Red Anthurium in Ceramic Pot',category:CATEGORIES.PLANTAS,price:68000,stock:10,description:'Red anthurium in a ceramic pot, easy to care for and long-lasting.'},
-  {id:'seed-cofre-primavera',name:'Sweet Spring Chest & Truffles',category:CATEGORIES.CAJAS,price:96000,stock:5,description:'A chest with seasonal flowers and chocolate truffles. A little gift to sweeten the day.'}
+  {id:'seed-astromelias',name:'Savanna Alstroemeria Bouquet',category:CATEGORIES.RAMOS,price:58000,stock:12,description:'Fresh alstroemerias from the Bogotá savanna in soft tones, hand-wrapped in artisan paper.',imageUrl:'/images/astromelias.jpg'},
+  {id:'seed-orquideas-cafe',name:'Orchid & Single-Origin Coffee Box',category:CATEGORIES.CAFE,price:115000,stock:6,description:'A delicate orchid beside single-origin Colombian coffee, in a box made to pamper.',imageUrl:'/images/orquideas-cafe.jpg'},
+  {id:'seed-girasoles',name:'Sunflowers & Kraft Paper Gift',category:CATEGORIES.RAMOS,price:65000,stock:9,description:'Cheerful sunflowers with a rustic kraft-paper finish. Pure sunshine to give.',imageUrl:'/images/girasoles.jpg'},
+  {id:'seed-silvestre',name:'Wildflower Bouquet “The Blooming Balcony”',category:CATEGORIES.RAMOS,price:74000,stock:8,description:'A wild mix of flowers and foliage, like a balcony in full bloom.',imageUrl:'/images/silvestre.jpg'},
+  {id:'seed-anturio',name:'Red Anthurium in Ceramic Pot',category:CATEGORIES.PLANTAS,price:68000,stock:10,description:'Red anthurium in a ceramic pot, easy to care for and long-lasting.',imageUrl:'/images/anturio.jpg'},
+  {id:'seed-cofre-primavera',name:'Sweet Spring Chest & Truffles',category:CATEGORIES.CAJAS,price:96000,stock:5,description:'A chest with seasonal flowers and chocolate truffles. A little gift to sweeten the day.',imageUrl:'/images/cofre-primavera.jpg'}
 ];
 
 class FloralProductRepository{
@@ -84,7 +85,21 @@ class FloralProductRepository{
     this._listeners.forEach(l=>l(this.readAll()));
   }
   readAll(){return this._load().map(FloralProductModel.fromDTO)}
-  seedIfEmpty(){if(!this._storage.getItem(STORAGE_KEYS.PRODUCTS)&&this._load().length===0)this._persist(SEED_PRODUCTS)}
+  seedIfEmpty(){
+    if(!this._storage.getItem(STORAGE_KEYS.PRODUCTS)&&this._load().length===0){
+      this._persist(SEED_PRODUCTS);
+      return;
+    }
+    const current=this._load();
+    const withLocalImages=current.map(dto=>{
+      if(dto.imageUrl)return dto;
+      const seed=SEED_PRODUCTS.find(product=>product.id===dto.id);
+      return seed?{...dto,imageUrl:seed.imageUrl}:dto;
+    });
+    if(current.some((dto,index)=>dto.imageUrl!==withLocalImages[index].imageUrl)){
+      this._persist(withLocalImages);
+    }
+  }
   subscribe(listener){this._listeners.add(listener);listener(this.readAll());return()=>this._listeners.delete(listener)}
   create(model){this._persist([...this._load(),model.toPersistenceDTO()])}
   update(model){this._persist(this._load().map(d=>d.id===model.id?model.toPersistenceDTO():d))}
@@ -140,14 +155,26 @@ const EMPTY_DRAFT=Object.freeze({id:'',name:'',category:CATEGORIES.RAMOS,price:'
 function useProductFormController(onSave){
   const [draft,setDraft]=useState(EMPTY_DRAFT);
   const [errors,setErrors]=useState({});
+  const [isUploading,setIsUploading]=useState(false);
   const isEditing=Boolean(draft.id);
   const changeField=(field,value)=>setDraft(d=>({...d,[field]:value}));
-  const reset=()=>{setDraft(EMPTY_DRAFT);setErrors({})};
+  const reset=()=>{setDraft(EMPTY_DRAFT);setErrors({});setIsUploading(false)};
   const startEditing=(product)=>{setDraft({...product.toPersistenceDTO(),price:String(product.price),stock:String(product.stock)});setErrors({});window.scrollTo({top:0,behavior:'smooth'})};
   const pickImage=async(file)=>{
     if(!file)return;
+    if(!file.type.startsWith('image/')){
+      setErrors(e=>({...e,imageUrl:'Choose an image file.'}));
+      return;
+    }
+    if(file.size>MAX_IMAGE_BYTES){
+      setErrors(e=>({...e,imageUrl:'The image must be smaller than 5 MB.'}));
+      return;
+    }
+    setIsUploading(true);
+    setErrors(e=>({...e,imageUrl:''}));
     try{changeField('imageUrl',await ImageProcessor.toDataUrl(file))}
     catch{setErrors(e=>({...e,imageUrl:'We couldn’t read that image, please try another one.'}))}
+    finally{setIsUploading(false)}
   };
   const submit=()=>{
     const model=new FloralProductModel({...draft,id:draft.id||createProductId()});
@@ -155,7 +182,7 @@ function useProductFormController(onSave){
     if(Object.keys(found).length>0)return;
     onSave(model,isEditing);reset();
   };
-  return {draft,errors,isEditing,changeField,startEditing,pickImage,submit,reset};
+  return {draft,errors,isEditing,isUploading,changeField,startEditing,pickImage,submit,reset};
 }
 
 function useCartController(products,repository){
@@ -284,14 +311,18 @@ const InventoryRowView=({product,onEdit,onDelete})=>{
 };
 
 const AdminInventoryView=({products,form,onDelete})=>{
-  const {draft,errors,isEditing,changeField,startEditing,pickImage,submit,reset}=form;
+  const {draft,errors,isEditing,isUploading,changeField,startEditing,pickImage,submit,reset}=form;
   return(
     <div className="max-w-6xl mx-auto px-4 py-8 grid lg:grid-cols-5 gap-8 pb-16">
       <section className="lg:col-span-2 bg-white rounded-3xl border border-rosa/30 p-5 space-y-3 h-fit">
         <h2 className="font-serif text-3xl font-bold text-cafe">{isEditing?'Edit gift':'New gift'}</h2>
-        <div className="aspect-[4/3] rounded-2xl overflow-hidden"><ImageSlot src={draft.imageUrl} alt="Preview" label="Photo preview"/></div>
+        <div className="aspect-[4/3] rounded-2xl overflow-hidden relative">
+          <ImageSlot src={draft.imageUrl} alt="Preview" label="Photo preview"/>
+          {draft.imageUrl&&!isUploading&&<button type="button" onClick={()=>changeField('imageUrl','')} className="absolute top-2 right-2 px-3 py-1.5 rounded-full bg-white/95 text-rosaoscuro text-xs font-bold shadow" aria-label="Remove photo">Remove photo</button>}
+        </div>
         <Field label="Arrangement photo" error={errors.imageUrl}>
-          <input type="file" accept="image/*" onChange={e=>pickImage(e.target.files[0])} className="mt-1 block w-full text-xs file:mr-3 file:rounded-full file:border-0 file:bg-petalo file:px-4 file:py-2 file:font-bold file:text-cafe"/></Field>
+          <input type="file" accept="image/png,image/jpeg,image/webp" disabled={isUploading} onChange={e=>{pickImage(e.target.files[0]);e.target.value=''}} className="mt-1 block w-full text-xs file:mr-3 file:rounded-full file:border-0 file:bg-petalo file:px-4 file:py-2 file:font-bold file:text-cafe disabled:opacity-60"/>
+          {isUploading&&<span className="block text-xs text-oro mt-2">Processing photo…</span>}</Field>
         <Field label="…or paste an image link"><input value={draft.imageUrl.startsWith('data:')?'':draft.imageUrl} onChange={e=>changeField('imageUrl',e.target.value)} placeholder="https://" className={inputClass}/></Field>
         <Field label="Name" error={errors.name}><input value={draft.name} onChange={e=>changeField('name',e.target.value)} className={inputClass}/></Field>
         <Field label="Category" error={errors.category}><select value={draft.category} onChange={e=>changeField('category',e.target.value)} className={inputClass}>{Object.values(CATEGORIES).map(c=><option key={c}>{c}</option>)}</select></Field>

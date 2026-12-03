@@ -16,4 +16,10 @@ Modelo, Repositorio, Controladores (hooks) y Vistas.
 ## Personalizar
 - Número de WhatsApp: constante `WHATSAPP_NUMBER` en `src/App.jsx`.
 - Colores: `tailwind.config.js`.
-- Fotos: en la pestaña Inventario, sube una imagen por cada arreglo.
+- Fotos locales:
+  1. Crea la carpeta `public/images/`.
+  2. Copia las fotos con estos nombres:
+     `astromelias.jpg`, `orquideas-cafe.jpg`, `girasoles.jpg`,
+     `silvestre.jpg`, `anturio.jpg`, `cofre-primavera.jpg`.
+  3. Puedes usar `.png` o `.webp` si cambias la extensión
+     en `SEED_PRODUCTS` dentro de `src/App.jsx`.
