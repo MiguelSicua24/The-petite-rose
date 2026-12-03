@@ -65,12 +65,12 @@ const CartModel=Object.freeze({
 
 /* ============ LAYER 2 · REPOSITORY (CRUD + reactive localStorage) ============ */
 const SEED_PRODUCTS=[
-  {id:'seed-astromelias',name:'Savanna Alstroemeria Bouquet',category:CATEGORIES.RAMOS,price:58000,stock:12,description:'Fresh alstroemerias from the Bogotá savanna in soft tones, hand-wrapped in artisan paper.',imageUrl:localImage('astromelias.jpg')},
-  {id:'seed-orquideas-cafe',name:'Orchid & Single-Origin Coffee Box',category:CATEGORIES.CAFE,price:115000,stock:6,description:'A delicate orchid beside single-origin Colombian coffee, in a box made to pamper.',imageUrl:localImage('orquideas-cafe.jpg')},
-  {id:'seed-girasoles',name:'Sunflowers & Kraft Paper Gift',category:CATEGORIES.RAMOS,price:65000,stock:9,description:'Cheerful sunflowers with a rustic kraft-paper finish. Pure sunshine to give.',imageUrl:localImage('girasoles.jpg')},
-  {id:'seed-silvestre',name:'Wildflower Bouquet “The Blooming Balcony”',category:CATEGORIES.RAMOS,price:74000,stock:8,description:'A wild mix of flowers and foliage, like a balcony in full bloom.',imageUrl:localImage('silvestre.jpg')},
-  {id:'seed-anturio',name:'Red Anthurium in Ceramic Pot',category:CATEGORIES.PLANTAS,price:68000,stock:10,description:'Red anthurium in a ceramic pot, easy to care for and long-lasting.',imageUrl:localImage('anturio.jpg')},
-  {id:'seed-cofre-primavera',name:'Sweet Spring Chest & Truffles',category:CATEGORIES.CAJAS,price:96000,stock:5,description:'A chest with seasonal flowers and chocolate truffles. A little gift to sweeten the day.',imageUrl:localImage('cofre-primavera.jpg')}
+  {id:'seed-astromelias',name:'Savanna Alstroemeria Bouquet',category:CATEGORIES.RAMOS,price:58000,stock:12,description:'Fresh alstroemerias from the Bogotá savanna in soft tones, hand-wrapped in artisan paper.',imageUrl:localImage('astromelias.jpeg')},
+  {id:'seed-orquideas-cafe',name:'Orchid & Single-Origin Coffee Box',category:CATEGORIES.CAFE,price:115000,stock:6,description:'A delicate orchid beside single-origin Colombian coffee, in a box made to pamper.',imageUrl:localImage('orquideas-cafe.jpeg')},
+  {id:'seed-girasoles',name:'Sunflowers & Kraft Paper Gift',category:CATEGORIES.RAMOS,price:65000,stock:9,description:'Cheerful sunflowers with a rustic kraft-paper finish. Pure sunshine to give.',imageUrl:localImage('girasoles.jpeg')},
+  {id:'seed-silvestre',name:'Wildflower Bouquet “The Blooming Balcony”',category:CATEGORIES.RAMOS,price:74000,stock:8,description:'A wild mix of flowers and foliage, like a balcony in full bloom.',imageUrl:localImage('silvestre.jpeg')},
+  {id:'seed-anturio',name:'Red Anthurium in Ceramic Pot',category:CATEGORIES.PLANTAS,price:68000,stock:10,description:'Red anthurium in a ceramic pot, easy to care for and long-lasting.',imageUrl:localImage('anturio.jpeg')},
+  {id:'seed-cofre-primavera',name:'Sweet Spring Chest & Truffles',category:CATEGORIES.CAJAS,price:96000,stock:5,description:'A chest with seasonal flowers and chocolate truffles. A little gift to sweeten the day.',imageUrl:localImage('cofre-primavera.jpeg')}
 ];
 
 class FloralProductRepository{
