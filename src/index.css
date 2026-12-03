@@ -1,0 +1,13 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: #FDF1EE;
+  color: #4A2A27;
+  font-family: 'Nunito', system-ui, sans-serif;
+}
+.ring-gold { box-shadow: 0 0 0 2px #FDF1EE, 0 0 0 3.5px #B76E5B; }
