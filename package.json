@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build --mode share && node scripts/inline-html.js",
+    "build:share": "npm run build",
     "preview": "vite preview"
   },
   "dependencies": {

@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import productImages from 'virtual:product-images';
 
 /* ============ CONSTANTS (no magic numbers or strings) ============ */
 const CATEGORIES=Object.freeze({RAMOS:'Bouquets',CAJAS:'Flower Boxes',PLANTAS:'Plants',CAFE:'Coffee Gifts'});
@@ -9,7 +10,12 @@ const WHATSAPP_NUMBER='573000000000'; // ← replace with the shop's real number
 const MAX_IMAGE_SIDE_PX=640;
 const IMAGE_QUALITY=0.75;
 const MAX_IMAGE_BYTES=5*1024*1024;
-const localImage=(filename)=>`${import.meta.env.BASE_URL}images/${filename}`;
+const localImage=(filename)=>{
+  if(import.meta.env.MODE!=='share')return `${import.meta.env.BASE_URL}images/${filename}`;
+  const image=productImages[filename];
+  if(!image)throw new Error(`Missing local product image: ${filename}`);
+  return image;
+};
 const ICON_PATHS=Object.freeze({search:'M21 21l-4.3-4.3M10.5 18a7.5 7.5 0 110-15 7.5 7.5 0 010 15z',bag:'M6 7h12l1 13H5L6 7zM9 7a3 3 0 016 0',plus:'M12 5v14M5 12h14',minus:'M5 12h14',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',edit:'M4 20h4L19 9l-4-4L4 16v4z',close:'M6 6l12 12M18 6L6 18',layers:'M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5',image:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M9 9h.01',send:'M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z',copy:'M9 9h11v11H9zM5 15V5h10'});
 
 /* ============ LAYER 1 · MODEL (pure domain, no React or DB) ============ */
@@ -65,12 +71,12 @@ const CartModel=Object.freeze({
 
 /* ============ LAYER 2 · REPOSITORY (CRUD + reactive localStorage) ============ */
 const SEED_PRODUCTS=[
-  {id:'seed-astromelias',name:'Savanna Alstroemeria Bouquet',category:CATEGORIES.RAMOS,price:58000,stock:12,description:'Fresh alstroemerias from the Bogotá savanna in soft tones, hand-wrapped in artisan paper.',imageUrl:localImage('astromelias.jpeg')},
-  {id:'seed-orquideas-cafe',name:'Orchid & Single-Origin Coffee Box',category:CATEGORIES.CAFE,price:115000,stock:6,description:'A delicate orchid beside single-origin Colombian coffee, in a box made to pamper.',imageUrl:localImage('orquideas-cafe.jpeg')},
-  {id:'seed-girasoles',name:'Sunflowers & Kraft Paper Gift',category:CATEGORIES.RAMOS,price:65000,stock:9,description:'Cheerful sunflowers with a rustic kraft-paper finish. Pure sunshine to give.',imageUrl:localImage('girasoles.jpeg')},
-  {id:'seed-silvestre',name:'Wildflower Bouquet “The Blooming Balcony”',category:CATEGORIES.RAMOS,price:74000,stock:8,description:'A wild mix of flowers and foliage, like a balcony in full bloom.',imageUrl:localImage('silvestre.jpeg')},
-  {id:'seed-anturio',name:'Red Anthurium in Ceramic Pot',category:CATEGORIES.PLANTAS,price:68000,stock:10,description:'Red anthurium in a ceramic pot, easy to care for and long-lasting.',imageUrl:localImage('anturio.jpeg')},
-  {id:'seed-cofre-primavera',name:'Sweet Spring Chest & Truffles',category:CATEGORIES.CAJAS,price:96000,stock:5,description:'A chest with seasonal flowers and chocolate truffles. A little gift to sweeten the day.',imageUrl:localImage('cofre-primavera.jpeg')}
+  {id:'seed-astromelias',name:'Savanna Alstroemeria Bouquet',category:CATEGORIES.RAMOS,price:58000,stock:12,description:'Fresh alstroemerias from the Bogotá savanna in soft tones, hand-wrapped in artisan paper.',imageUrl:localImage('astromelias.jpg')},
+  {id:'seed-orquideas-cafe',name:'Orchid & Single-Origin Coffee Box',category:CATEGORIES.CAFE,price:115000,stock:6,description:'A delicate orchid beside single-origin Colombian coffee, in a box made to pamper.',imageUrl:localImage('orquideas-cafe.jpg')},
+  {id:'seed-girasoles',name:'Sunflowers & Kraft Paper Gift',category:CATEGORIES.RAMOS,price:65000,stock:9,description:'Cheerful sunflowers with a rustic kraft-paper finish. Pure sunshine to give.',imageUrl:localImage('girasoles.jpg')},
+  {id:'seed-silvestre',name:'Wildflower Bouquet “The Blooming Balcony”',category:CATEGORIES.RAMOS,price:74000,stock:8,description:'A wild mix of flowers and foliage, like a balcony in full bloom.',imageUrl:localImage('silvestre.jpg')},
+  {id:'seed-anturio',name:'Red Anthurium in Ceramic Pot',category:CATEGORIES.PLANTAS,price:68000,stock:10,description:'Red anthurium in a ceramic pot, easy to care for and long-lasting.',imageUrl:localImage('anturio.jpg')},
+  {id:'seed-cofre-primavera',name:'Sweet Spring Chest & Truffles',category:CATEGORIES.CAJAS,price:96000,stock:5,description:'A chest with seasonal flowers and chocolate truffles. A little gift to sweeten the day.',imageUrl:localImage('cofre-primavera.jpg')}
 ];
 
 class FloralProductRepository{
@@ -93,9 +99,8 @@ class FloralProductRepository{
     }
     const current=this._load();
     const withLocalImages=current.map(dto=>{
-      if(dto.imageUrl)return dto;
       const seed=SEED_PRODUCTS.find(product=>product.id===dto.id);
-      return seed?{...dto,imageUrl:seed.imageUrl}:dto;
+      return seed&&(!dto.imageUrl||dto.imageUrl.startsWith('/images/'))?{...dto,imageUrl:seed.imageUrl}:dto;
     });
     if(current.some((dto,index)=>dto.imageUrl!==withLocalImages[index].imageUrl)){
       this._persist(withLocalImages);
