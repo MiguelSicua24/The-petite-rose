@@ -9,6 +9,7 @@ const WHATSAPP_NUMBER='573000000000'; // ← replace with the shop's real number
 const MAX_IMAGE_SIDE_PX=640;
 const IMAGE_QUALITY=0.75;
 const MAX_IMAGE_BYTES=5*1024*1024;
+const localImage=(filename)=>`${import.meta.env.BASE_URL}images/${filename}`;
 const ICON_PATHS=Object.freeze({search:'M21 21l-4.3-4.3M10.5 18a7.5 7.5 0 110-15 7.5 7.5 0 010 15z',bag:'M6 7h12l1 13H5L6 7zM9 7a3 3 0 016 0',plus:'M12 5v14M5 12h14',minus:'M5 12h14',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',edit:'M4 20h4L19 9l-4-4L4 16v4z',close:'M6 6l12 12M18 6L6 18',layers:'M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5',image:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M9 9h.01',send:'M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z',copy:'M9 9h11v11H9zM5 15V5h10'});
 
 /* ============ LAYER 1 · MODEL (pure domain, no React or DB) ============ */
@@ -64,12 +65,12 @@ const CartModel=Object.freeze({
 
 /* ============ LAYER 2 · REPOSITORY (CRUD + reactive localStorage) ============ */
 const SEED_PRODUCTS=[
-  {id:'seed-astromelias',name:'Savanna Alstroemeria Bouquet',category:CATEGORIES.RAMOS,price:58000,stock:12,description:'Fresh alstroemerias from the Bogotá savanna in soft tones, hand-wrapped in artisan paper.',imageUrl:'/images/astromelias.jpg'},
-  {id:'seed-orquideas-cafe',name:'Orchid & Single-Origin Coffee Box',category:CATEGORIES.CAFE,price:115000,stock:6,description:'A delicate orchid beside single-origin Colombian coffee, in a box made to pamper.',imageUrl:'/images/orquideas-cafe.jpg'},
-  {id:'seed-girasoles',name:'Sunflowers & Kraft Paper Gift',category:CATEGORIES.RAMOS,price:65000,stock:9,description:'Cheerful sunflowers with a rustic kraft-paper finish. Pure sunshine to give.',imageUrl:'/images/girasoles.jpg'},
-  {id:'seed-silvestre',name:'Wildflower Bouquet “The Blooming Balcony”',category:CATEGORIES.RAMOS,price:74000,stock:8,description:'A wild mix of flowers and foliage, like a balcony in full bloom.',imageUrl:'/images/silvestre.jpg'},
-  {id:'seed-anturio',name:'Red Anthurium in Ceramic Pot',category:CATEGORIES.PLANTAS,price:68000,stock:10,description:'Red anthurium in a ceramic pot, easy to care for and long-lasting.',imageUrl:'/images/anturio.jpg'},
-  {id:'seed-cofre-primavera',name:'Sweet Spring Chest & Truffles',category:CATEGORIES.CAJAS,price:96000,stock:5,description:'A chest with seasonal flowers and chocolate truffles. A little gift to sweeten the day.',imageUrl:'/images/cofre-primavera.jpg'}
+  {id:'seed-astromelias',name:'Savanna Alstroemeria Bouquet',category:CATEGORIES.RAMOS,price:58000,stock:12,description:'Fresh alstroemerias from the Bogotá savanna in soft tones, hand-wrapped in artisan paper.',imageUrl:localImage('astromelias.jpg')},
+  {id:'seed-orquideas-cafe',name:'Orchid & Single-Origin Coffee Box',category:CATEGORIES.CAFE,price:115000,stock:6,description:'A delicate orchid beside single-origin Colombian coffee, in a box made to pamper.',imageUrl:localImage('orquideas-cafe.jpg')},
+  {id:'seed-girasoles',name:'Sunflowers & Kraft Paper Gift',category:CATEGORIES.RAMOS,price:65000,stock:9,description:'Cheerful sunflowers with a rustic kraft-paper finish. Pure sunshine to give.',imageUrl:localImage('girasoles.jpg')},
+  {id:'seed-silvestre',name:'Wildflower Bouquet “The Blooming Balcony”',category:CATEGORIES.RAMOS,price:74000,stock:8,description:'A wild mix of flowers and foliage, like a balcony in full bloom.',imageUrl:localImage('silvestre.jpg')},
+  {id:'seed-anturio',name:'Red Anthurium in Ceramic Pot',category:CATEGORIES.PLANTAS,price:68000,stock:10,description:'Red anthurium in a ceramic pot, easy to care for and long-lasting.',imageUrl:localImage('anturio.jpg')},
+  {id:'seed-cofre-primavera',name:'Sweet Spring Chest & Truffles',category:CATEGORIES.CAJAS,price:96000,stock:5,description:'A chest with seasonal flowers and chocolate truffles. A little gift to sweeten the day.',imageUrl:localImage('cofre-primavera.jpg')}
 ];
 
 class FloralProductRepository{
@@ -210,7 +211,7 @@ function useCartController(products,repository){
 /* ============ LAYER 4 · VIEWS (declarative UI, props and events only) ============ */
 const Icon=({name,size=20})=><svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICON_PATHS[name]}/></svg>;
 
-const RoseMark=({size=40})=>(
+const RoseMark=({size=52})=>(
   <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
     <circle cx="50" cy="50" r="47" fill="none" stroke="#B76E5B" strokeWidth="1.5"/><circle cx="50" cy="50" r="43" fill="#FBE3E1" stroke="#B76E5B" strokeWidth=".8"/>
     <path d="M50 78c0-10-2-16-4-20M50 70c6-8 14-10 20-9-3 7-11 11-20 9zM50 66c-6-7-13-9-19-8 3 6 10 10 19 8z" fill="#A87D63"/>
@@ -228,7 +229,7 @@ const ImageSlot=({src,alt,label='Your photo goes here',className=''})=>src
 const NavbarView=({route,cartUnits,onOpenCart,onOpenArchitecture})=>(
   <header className="sticky z-30 bg-crema/90 backdrop-blur border-b border-rosa/40" style={{top:'env(safe-area-inset-top, 0px)'}}>
     <div className="max-w-6xl mx-auto px-4 py-3 flex items-center gap-3">
-      <a href={`#${ROUTES.CATALOG}`} className="flex items-center gap-2 mr-auto"><RoseMark/><div className="leading-tight"><p className="font-serif text-2xl font-bold text-cafe">The Petite Rose</p><p className="hidden sm:block text-[11px] tracking-[.2em] uppercase text-oro">Colombian floral studio</p></div></a>
+      <a href={`#${ROUTES.CATALOG}`} className="flex items-center gap-2 mr-auto"><RoseMark/><div className="leading-tight"><p className="font-serif text-2xl md:text-3xl font-bold text-cafe">The Petite Rose</p><p className="hidden sm:block text-[11px] tracking-[.2em] uppercase text-oro">Colombian floral studio</p></div></a>
       {[[ROUTES.CATALOG,'Shop'],[ROUTES.INVENTORY,'Inventory']].map(([r,label])=>
         <a key={r} href={`#${r}`} className={`px-3 py-1.5 rounded-full text-sm font-semibold transition ${route===r?'bg-cafe text-crema':'text-cafe hover:bg-petalo'}`}>{label}</a>)}
       <button onClick={onOpenArchitecture} className="md:hidden text-oro" aria-label="MVC and Clean Code"><Icon name="layers"/></button>

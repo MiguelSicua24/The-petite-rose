@@ -23,3 +23,6 @@ Modelo, Repositorio, Controladores (hooks) y Vistas.
      `silvestre.jpg`, `anturio.jpg`, `cofre-primavera.jpg`.
   3. Puedes usar `.png` o `.webp` si cambias la extensión
      en `SEED_PRODUCTS` dentro de `src/App.jsx`.
+  4. Incluye los archivos de imagen en el commit que subes al repositorio.
+- Vercel: configura **Root Directory** como la carpeta del proyecto que contiene
+  `package.json` y `public/`; después despliega el commit que incluye las fotos.
